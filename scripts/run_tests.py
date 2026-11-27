@@ -123,11 +123,11 @@ def compile_binaries():
     src_dir = os.path.join(root_dir, "src") if os.path.isdir(os.path.join(root_dir, "src")) else root_dir
 
     cmds = [
-        ("sequencial",        f"g++ -O3 -ffast-math -o sequencial \"{os.path.join(src_dir, 'sequencial.cpp')}\""),
-        ("ponto_a_ponto",     f"g++ -O3 -ffast-math -std=c++17 -o ponto_a_ponto \"{os.path.join(src_dir, 'ponto_a_ponto.cpp')}\""),
+        ("sequencial",        f"g++ -O3 -ffast-math -march=native -o sequencial \"{os.path.join(src_dir, 'sequencial.cpp')}\""),
+        ("ponto_a_ponto",     f"g++ -O3 -ffast-math -march=native -std=c++17 -o ponto_a_ponto \"{os.path.join(src_dir, 'ponto_a_ponto.cpp')}\""),
         ("ponto_a_ponto_v2",  f"g++ -O3 -ffast-math -march=native -std=c++17 -o ponto_a_ponto_v2 \"{os.path.join(src_dir, 'ponto_a_ponto_v2.cpp')}\""),
-        ("paralelo",          f"g++ -O3 -ffast-math -fopenmp -std=c++17 -o paralelo \"{os.path.join(src_dir, 'paralelo.cpp')}\""),
-        ("paralelo_collapse", f"g++ -O3 -ffast-math -fopenmp -std=c++17 -o paralelo_collapse \"{os.path.join(src_dir, 'paralelo_collapse.cpp')}\""),
+        ("paralelo",          f"g++ -O3 -ffast-math -march=native -fopenmp -std=c++17 -o paralelo \"{os.path.join(src_dir, 'paralelo.cpp')}\""),
+        ("paralelo_collapse", f"g++ -O3 -ffast-math -march=native -fopenmp -std=c++17 -o paralelo_collapse \"{os.path.join(src_dir, 'paralelo_collapse.cpp')}\""),
     ]
     for name, cmd in cmds:
         print(f"  -> {cmd}")

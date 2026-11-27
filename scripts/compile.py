@@ -12,22 +12,22 @@ def main():
         src_dir = root_dir
 
     cmds = [
-        f"g++ -O3 -ffast-math -o sequencial \"{os.path.join(src_dir, 'sequencial.cpp')}\"",
-        f"g++ -O3 -ffast-math -std=c++17 -o ponto_a_ponto \"{os.path.join(src_dir, 'ponto_a_ponto.cpp')}\"",
-        f"g++ -O3 -ffast-math -std=c++17 -o ponto_a_ponto_linha \"{os.path.join(src_dir, 'ponto_a_ponto_linha.cpp')}\"",
+        f"g++ -O3 -ffast-math -march=native -o sequencial \"{os.path.join(src_dir, 'sequencial.cpp')}\"",
+        f"g++ -O3 -ffast-math -march=native -std=c++17 -o ponto_a_ponto \"{os.path.join(src_dir, 'ponto_a_ponto.cpp')}\"",
+        f"g++ -O3 -ffast-math -march=native -std=c++17 -o ponto_a_ponto_linha \"{os.path.join(src_dir, 'ponto_a_ponto_linha.cpp')}\"",
         f"g++ -O3 -ffast-math -march=native -std=c++17 -o ponto_a_ponto_v2 \"{os.path.join(src_dir, 'ponto_a_ponto_v2.cpp')}\"",
-        f"g++ -O3 -ffast-math -fopenmp -std=c++17 -o paralelo \"{os.path.join(src_dir, 'paralelo.cpp')}\"",
-        f"g++ -O3 -ffast-math -fopenmp -std=c++17 -o paralelo_collapse \"{os.path.join(src_dir, 'paralelo_collapse.cpp')}\"",
+        f"g++ -O3 -ffast-math -march=native -fopenmp -std=c++17 -o paralelo \"{os.path.join(src_dir, 'paralelo.cpp')}\"",
+        f"g++ -O3 -ffast-math -march=native -fopenmp -std=c++17 -o paralelo_collapse \"{os.path.join(src_dir, 'paralelo_collapse.cpp')}\"",
         f"g++ -O3 -o comparador \"{os.path.join(src_dir, 'comparador.cpp')}\"",
     ]
 
     import shutil
     has_mpicxx = shutil.which("mpicxx") is not None
     if has_mpicxx:
-        cmds.append(f"mpicxx -O3 -ffast-math -std=c++17 -o mpi_estatico \"{os.path.join(src_dir, 'mpi_estatico.cpp')}\"")
-        cmds.append(f"mpicxx -O3 -ffast-math -std=c++17 -o mpi_dinamico \"{os.path.join(src_dir, 'mpi_dinamico.cpp')}\"")
-        cmds.append(f"mpicxx -O3 -ffast-math -std=c++17 -o mpi_dinamico_participativo \"{os.path.join(src_dir, 'mpi_dinamico_participativo.cpp')}\"")
-        cmds.append(f"mpicxx -O3 -ffast-math -std=c++17 -o mpi_dinamico_meia_linha \"{os.path.join(src_dir, 'mpi_dinamico_meia_linha.cpp')}\"")
+        cmds.append(f"mpicxx -O3 -ffast-math -march=native -std=c++17 -o mpi_estatico \"{os.path.join(src_dir, 'mpi_estatico.cpp')}\"")
+        cmds.append(f"mpicxx -O3 -ffast-math -march=native -std=c++17 -o mpi_dinamico \"{os.path.join(src_dir, 'mpi_dinamico.cpp')}\"")
+        cmds.append(f"mpicxx -O3 -ffast-math -march=native -std=c++17 -o mpi_dinamico_participativo \"{os.path.join(src_dir, 'mpi_dinamico_participativo.cpp')}\"")
+        cmds.append(f"mpicxx -O3 -ffast-math -march=native -std=c++17 -o mpi_dinamico_meia_linha \"{os.path.join(src_dir, 'mpi_dinamico_meia_linha.cpp')}\"")
     
     # Adicionando o mingw64 ao PATH dinamicamente apenas no Windows para o g++ encontrar suas DLLs
     env = os.environ.copy()
