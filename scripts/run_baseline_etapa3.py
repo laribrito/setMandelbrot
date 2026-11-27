@@ -280,17 +280,17 @@ def compile_targets(targets: List[str], root_dir: str, env: dict) -> bool:
     if "seq" in targets:
         cmds.append((
             "ponto_a_ponto_v2",
-            f'g++ -O3 -ffast-math -march=native -std=c++17 -o ponto_a_ponto_v2 "{os.path.join(src_dir, "ponto_a_ponto_v2.cpp")}"'
+            f'g++ -O3 -ffp-contract=off -march=native -std=c++17 -o ponto_a_ponto_v2 "{os.path.join(src_dir, "ponto_a_ponto_v2.cpp")}"'
         ))
     if "openmp" in targets:
         cmds.append((
             "paralelo_collapse",
-            f'g++ -O3 -ffast-math -march=native -fopenmp -std=c++17 -o paralelo_collapse "{os.path.join(src_dir, "paralelo_collapse.cpp")}"'
+            f'g++ -O3 -ffp-contract=off -march=native -fopenmp -std=c++17 -o paralelo_collapse "{os.path.join(src_dir, "paralelo_collapse.cpp")}"'
         ))
     if "mpi" in targets:
         cmds.append((
             "mpi_estatico",
-            f'mpicxx -O3 -ffast-math -march=native -std=c++17 -o mpi_estatico "{os.path.join(src_dir, "mpi_estatico.cpp")}"'
+            f'mpicxx -O3 -ffp-contract=off -march=native -std=c++17 -o mpi_estatico "{os.path.join(src_dir, "mpi_estatico.cpp")}"'
         ))
 
     print("\n🔨 Compilando binários base para a máquina atual...")
