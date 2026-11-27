@@ -70,6 +70,7 @@ int main() {
     int WIDTH = 4096, HEIGHT = 4096, MAX_ITER = 1000;
     double RE_MIN = -2.0, RE_MAX = 1.0, IM_MIN = -1.5, IM_MAX = 1.5;
     int etapaAtual = ETAPA;
+    bool saveImage = true;
 
     // Parâmetros de escalonamento OpenMP
     std::string schedName = "dynamic"; // static | dynamic | guided | auto
@@ -97,6 +98,7 @@ int main() {
                 else if (key == "CHUNK_SIZE") chunkSize  = std::stoi(value);
                 else if (key == "THREADS")    numThreads = std::stoi(value);
                 else if (key == "ETAPA")      etapaAtual = std::stoi(value);
+                else if (key == "SAVE_IMAGE") saveImage  = (std::stoi(value) != 0);
             }
         }
         inFile.close();
@@ -212,61 +214,63 @@ int main() {
     auto end = std::chrono::high_resolution_clock::now();
     std::chrono::duration<double> elapsed = end - start;
 
-    // Garante que a pasta out exista
-    std::filesystem::create_directories("out");
+    // Garante que a pasta out exista e salva os arquivos apenas se SAVE_IMAGE != 0
+    if (saveImage) {
+        std::filesystem::create_directories("out");
 
-    // Prefixo dos arquivos inclui o modo de escalonamento
-    std::string prefix = "out/mandelbrot_col_" + schedName + "_" + std::to_string(executionNum);
+        // Prefixo dos arquivos inclui o modo de escalonamento
+        std::string prefix = "out/mandelbrot_col_" + schedName + "_" + std::to_string(executionNum);
 
-    std::string tableFilename = prefix + "_table.ppm";
-    std::ofstream tableFile(tableFilename);
-    if (tableFile.is_open()) {
-        for (int j = 0; j < HEIGHT; ++j) {
-            for (int i = 0; i < WIDTH; ++i) {
-                tableFile << temps[j * WIDTH + i] << (i == WIDTH - 1 ? "" : " ");
-            }
-            tableFile << "\n";
-        }
-        tableFile.close();
-        std::cout << "Tabela de iteracoes salva com sucesso em '" << tableFilename << "'\n";
-    } else {
-        std::cerr << "Erro ao abrir " << tableFilename << " para escrita.\n";
-    }
-
-    std::string ppmFilename = prefix + "_img.ppm";
-    std::ofstream ppmFile(ppmFilename);
-    if (ppmFile.is_open()) {
-        int blackLineWidth = static_cast<int>(WIDTH * 0.01); // Linha preta 1% da largura
-        int gradientWidth  = static_cast<int>(WIDTH * 0.10); // Gradiente 10% da largura
-        int ppmWidth = WIDTH + blackLineWidth + gradientWidth;
-
-        ppmFile << "P3\n" << ppmWidth << " " << HEIGHT << "\n255\n";
-        for (int j = 0; j < HEIGHT; ++j) {
-            for (int i = 0; i < WIDTH; ++i) {
-                int temp = temps[j * WIDTH + i];
-                if (temp >= MAX_ITER) {
-                    ppmFile << "0 0 0 "; // Preto
-                } else {
-                    RGB color = getPaletteColor(static_cast<double>(temp) / MAX_ITER);
-                    ppmFile << color.r << " " << color.g << " " << color.b << " ";
+        std::string tableFilename = prefix + "_table.ppm";
+        std::ofstream tableFile(tableFilename);
+        if (tableFile.is_open()) {
+            for (int j = 0; j < HEIGHT; ++j) {
+                for (int i = 0; i < WIDTH; ++i) {
+                    tableFile << temps[j * WIDTH + i] << (i == WIDTH - 1 ? "" : " ");
                 }
+                tableFile << "\n";
             }
-
-            // Finaliza a linha no PPM (com linha preta e gradiente)
-            for (int i = 0; i < blackLineWidth; ++i) {
-                ppmFile << "0 0 0 ";
-            }
-
-            double t_grad = static_cast<double>(HEIGHT - 1 - j) / (HEIGHT - 1);
-            RGB gradColor = getPaletteColor(t_grad);
-            for (int i = 0; i < gradientWidth; ++i) {
-                ppmFile << gradColor.r << " " << gradColor.g << " " << gradColor.b << " ";
-            }
-
-            ppmFile << "\n";
+            tableFile.close();
+            std::cout << "Tabela de iteracoes salva com sucesso em '" << tableFilename << "'\n";
+        } else {
+            std::cerr << "Erro ao abrir " << tableFilename << " para escrita.\n";
         }
-        ppmFile.close();
-        std::cout << "Imagem salva com sucesso em '" << ppmFilename << "'\n";
+
+        std::string ppmFilename = prefix + "_img.ppm";
+        std::ofstream ppmFile(ppmFilename);
+        if (ppmFile.is_open()) {
+            int blackLineWidth = static_cast<int>(WIDTH * 0.01); // Linha preta 1% da largura
+            int gradientWidth  = static_cast<int>(WIDTH * 0.10); // Gradiente 10% da largura
+            int ppmWidth = WIDTH + blackLineWidth + gradientWidth;
+
+            ppmFile << "P3\n" << ppmWidth << " " << HEIGHT << "\n255\n";
+            for (int j = 0; j < HEIGHT; ++j) {
+                for (int i = 0; i < WIDTH; ++i) {
+                    int temp = temps[j * WIDTH + i];
+                    if (temp >= MAX_ITER) {
+                        ppmFile << "0 0 0 "; // Preto
+                    } else {
+                        RGB color = getPaletteColor(static_cast<double>(temp) / MAX_ITER);
+                        ppmFile << color.r << " " << color.g << " " << color.b << " ";
+                    }
+                }
+
+                // Finaliza a linha no PPM (com linha preta e gradiente)
+                for (int i = 0; i < blackLineWidth; ++i) {
+                    ppmFile << "0 0 0 ";
+                }
+
+                double t_grad = static_cast<double>(HEIGHT - 1 - j) / (HEIGHT - 1);
+                RGB gradColor = getPaletteColor(t_grad);
+                for (int i = 0; i < gradientWidth; ++i) {
+                    ppmFile << gradColor.r << " " << gradColor.g << " " << gradColor.b << " ";
+                }
+
+                ppmFile << "\n";
+            }
+            ppmFile.close();
+            std::cout << "Imagem salva com sucesso em '" << ppmFilename << "'\n";
+        }
     }
 
     // Termina de marcar o tempo da ação completa
