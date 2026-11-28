@@ -169,15 +169,17 @@ def plot_trend_memory_blocks(df: pd.DataFrame, png_dir: str, pdf_dir: str) -> No
     for idx in range(len(x)):
         tg = df_global.iloc[idx]["TotalGPU_Medio_ms"]
         tc = df_const.iloc[idx]["TotalGPU_Medio_ms"]
-        ax2.text(x[idx] - width / 2, tg + tg * 0.015, f"{tg:.1f}", ha="center", va="bottom", fontsize=8.5, fontweight="bold", color=color_global)
-        ax2.text(x[idx] + width / 2, tc + tc * 0.015, f"{tc:.1f}", ha="center", va="bottom", fontsize=8.5, fontweight="bold", color=color_const)
+        pg = (df_global.iloc[idx]["H2D_Medio_ms"] + df_global.iloc[idx]["D2H_Medio_ms"]) / tg * 100.0
+        pc = (df_const.iloc[idx]["H2D_Medio_ms"] + df_const.iloc[idx]["D2H_Medio_ms"]) / tc * 100.0
+        ax2.text(x[idx] - width / 2, tg + tg * 0.015, f"{tg:.1f}\n({pg:.2f}%)", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color=color_global)
+        ax2.text(x[idx] + width / 2, tc + tc * 0.015, f"{tc:.1f}\n({pc:.2f}%)", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color=color_const)
 
     ax2.set_title("Tempo Total GPU (Kernel + Transferências H2D/D2H)")
     ax2.set_xticks(x)
     ax2.set_xticklabels(labels)
     ax2.set_xlabel("Geometria do Bloco 2D (Threads por Bloco)")
     ax2.set_ylabel("Tempo Médio Aparado (ms)")
-    ax2.set_ylim(0, df["TotalGPU_Medio_ms"].max() * 1.28)
+    ax2.set_ylim(0, df["TotalGPU_Medio_ms"].max() * 1.32)
     ax2.grid(True, axis="y")
     ax2.legend(loc="upper left", fontsize=8.5, ncol=2)
 
@@ -294,14 +296,16 @@ def plot_individual_panels(df: pd.DataFrame, png_dir: str, pdf_dir: str) -> None
     for idx in range(len(x)):
         tg = df_global.iloc[idx]["TotalGPU_Medio_ms"]
         tc = df_const.iloc[idx]["TotalGPU_Medio_ms"]
-        ax2.text(x[idx] - width / 2, tg + tg * 0.015, f"{tg:.1f}", ha="center", va="bottom", fontsize=9, fontweight="bold", color=color_global)
-        ax2.text(x[idx] + width / 2, tc + tc * 0.015, f"{tc:.1f}", ha="center", va="bottom", fontsize=9, fontweight="bold", color=color_const)
+        pg = (df_global.iloc[idx]["H2D_Medio_ms"] + df_global.iloc[idx]["D2H_Medio_ms"]) / tg * 100.0
+        pc = (df_const.iloc[idx]["H2D_Medio_ms"] + df_const.iloc[idx]["D2H_Medio_ms"]) / tc * 100.0
+        ax2.text(x[idx] - width / 2, tg + tg * 0.015, f"{tg:.1f}\n({pg:.2f}%)", ha="center", va="bottom", fontsize=8.2, fontweight="bold", color=color_global)
+        ax2.text(x[idx] + width / 2, tc + tc * 0.015, f"{tc:.1f}\n({pc:.2f}%)", ha="center", va="bottom", fontsize=8.2, fontweight="bold", color=color_const)
     ax2.set_title(f"Tempo Total GPU (Kernel + Transferências H2D/D2H)\n{gpu_name} (4096², MAX_ITER=1000)")
     ax2.set_xticks(x)
     ax2.set_xticklabels(labels)
     ax2.set_xlabel("Geometria do Bloco 2D (Threads por Bloco)")
     ax2.set_ylabel("Tempo Médio Aparado (ms)")
-    ax2.set_ylim(0, df["TotalGPU_Medio_ms"].max() * 1.28)
+    ax2.set_ylim(0, df["TotalGPU_Medio_ms"].max() * 1.32)
     ax2.grid(True, axis="y")
     ax2.legend(loc="upper left", fontsize=8.8, ncol=2)
     fig3.tight_layout()
