@@ -28,8 +28,35 @@ Documento vivo com os cabeçalhos oficiais da matriz de experimentos CUDA e o re
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **1. Memória + Tendência Simétrica** | Kernel Global vs. Kernel `__constant__` | Blocos simétricos: `8×8`, `16×16` e `32×32` | Padrão (`4096²`, `MAX_ITER=1000`) | Não *(apenas tempo)* | Comparar o acesso à memória observando a curva de tendência (`64 -> 256 -> 1024 threads`). |
 | **2. Geometria Assimétrica (Coalescência)** | Vencedor de memória da Etapa 1 (`__constant__`) com blocos retangulares | Blocos assimétricos: `32×8`, `8×32` e `32×16` | Padrão (`4096²`, `MAX_ITER=1000`) | Não *(apenas tempo)* | Avaliar o ganho de alinhamento com o *warp* (32 *threads* horizontais) e coalescência na VRAM. |
+| **3A. Divergência Crítica (Sem Mitigação)** | Vencedor da Etapa 2 (Estático 2D) | Melhor acesso de memória (`__constant__`) + melhor geometria (`8×32` / `8×8`) | Vale dos Cavalos-Marinhos (`4096²`, `MAX_ITER=5000`) | **SIM (Obrigatório)** | Medir o tempo e o FBC de referência do mapeamento estático sob desbalanceamento severo. |
 
 *(Próximas etapas serão adicionadas a esta tabela conforme forem iniciadas.)*
+
+---
+
+## Definição Oficial de FBC em GPU (Coerente com Aula 12/13 e Roteiro Etapa 3)
+
+Seguindo a equação adotada em sala de aula (Seção 2 do Roteiro da Etapa 3):
+
+$$\text{FBC} = \frac{T_{\max} - T_{\min}}{T_{\max}}$$
+
+onde $\text{FBC} = 0$ indica balanceamento perfeito e valores próximos de $1$ indicam forte desbalanceamento.
+
+Para capturar fielmente a arquitetura hierárquica da GPU (Aulas 12 e 13) e permitir comparação direta com OpenMP/MPI, adota-se o **$\text{FBC}_{\text{bloco}}$ como métrica principal de análise** (registrando $\text{FBC}_{\text{SM}}$ apenas como dado suplementar devido às limitações de concorrência no SM), coletado via `clock64()` em uma passada dedicada instrumentada (separada da cronometragem pura de `cudaEvent`):
+
+1. **$\text{FBC}_{\text{bloco}}$ — Métrica Principal (Heterogeneidade entre Blocos da Grade)**:
+   - Cada bloco $b$ mede `t_ini = clock64()` na entrada (`threadIdx == (0,0)`) e `t_fim = clock64()` após `__syncthreads()` ao final do loop de Mandelbrot, obtendo $\Delta C_b = t_{\text{fim},b} - t_{\text{ini},b}$.
+   - $T_{\max} = \max_b(\Delta C_b)$ e $T_{\min} = \min_b(\Delta C_b)$.
+   - Mede diretamente o contraste espacial entre blocos em regiões rápidas (externas) e blocos em regiões densas (`MAX_ITER=5000`), sem distorção por soma de blocos concorrentes.
+
+2. **$\text{FBC}_{\text{SM}}$ — Dado Suplementar (Entre Multiprocessadores Físicos)**:
+   - Equivalente direto ao `F_LB` entre processos MPI da Etapa 2. Cada bloco $b$ consulta seu SM executor (`%smid` em PTX) e acumula $\Delta C_b$ via `atomicAdd` no contador do SM $s \in \{0, \dots, N_{\text{SM}}-1\}$.
+   - $T_{\max} = \max_s(\sum_{b \in s} \Delta C_b)$ e $T_{\min} = \min_s(\sum_{b \in s} \Delta C_b)$.
+   - Mede o quanto o escalonador de blocos em hardware conseguiu equilibrar a carga entre os 20 SMs da RTX 3050.
+
+3. **Limitações Explícitas da Medição (para a Seção 2 do Relatório)**:
+   - `clock64()` registra ciclos do relógio do SM (afetados por *context switch* entre múltiplos warps/blocos residentes no mesmo SM, não equivalendo a tempo de parede isolado).
+   - A instrumentação (`__syncthreads()` + `atomicAdd`) introduz pequeno *overhead*; por isso, **tempo de execução** é sempre medido no binário **sem** `clock64()` via `cudaEvent`, e o **FBC** é coletado em execução dedicada instrumentada.
 
 ---
 
@@ -75,5 +102,21 @@ Documento vivo com os cabeçalhos oficiais da matriz de experimentos CUDA e o re
 | `32×16` | 512 | `32×1` (horizontal) | 447,103 | 0,00% | 10,935 | 458,175 | 12,77× | 100,0% |
 
 - **Conclusão Técnica**: Em um kernel fortemente *compute-bound* (1 única escrita `STG.E` de 4 bytes por pixel ao final de até 1000 iterações FP64), o ganho de coalescência na VRAM do warp `32×1` é desprezível frente ao custo aritmético. Por outro lado, o formato compacto `8×4` (`8×32` e `8×8`) reduz drasticamente a **divergência de warp** nas fronteiras do cardióide, superando `32×8` em **11,366 ms (`2,61%`)** mesmo mantendo exatamente os mesmos 256 threads/bloco e 100% de ocupação.
+
+---
+
+## Resultados Consolidados — Etapa 3A (Concluída)
+
+- **Cenário**: Vale dos Cavalos-Marinhos (`4096²`, `MAX_ITER=5000`), mapeamento estático 2D (`cuda_constant` + `cuda_etapa3a_fbc`).
+- **Datasets gerados**: [etapa3a_cuda_raw.csv](file:///home/dev/setMandelbrot/data/etapa3/etapa3a_cuda_raw.csv), [resumo_etapa3a_cuda.csv](file:///home/dev/setMandelbrot/data/etapa3/resumo_etapa3a_cuda.csv), [etapa3a_blocos_8x32.csv](file:///home/dev/setMandelbrot/data/etapa3/etapa3a_blocos_8x32.csv), [etapa3a_blocos_8x8.csv](file:///home/dev/setMandelbrot/data/etapa3/etapa3a_blocos_8x8.csv).
+- **Gráficos gerados**:
+  - [etapa3a_mapa_calor_fbc_blocos.png](file:///home/dev/setMandelbrot/relatorios/etapa3/png/etapa3a_mapa_calor_fbc_blocos.png) / `.pdf`
+  - [etapa3a_distribuicao_ciclos_blocos.png](file:///home/dev/setMandelbrot/relatorios/etapa3/png/etapa3a_distribuicao_ciclos_blocos.png) / `.pdf`
+  - [etapa3a_comparativo_paradigmas_zoom.png](file:///home/dev/setMandelbrot/relatorios/etapa3/png/etapa3a_comparativo_paradigmas_zoom.png) / `.pdf`
+
+| Bloco | Kernel (ms) | Total GPU (ms) | Speedup vs. Seq | $T_{\min}$ Bloco (ciclos) | $T_{\max}$ Bloco (ciclos) | Razão $T_{\max}/T_{\min}$ | $\text{FBC}_{\text{bloco}}$ |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `8×32` | **325,65** | **336,87** | **7,67×** | 141.032 | 13.839.212 | 98,1× | **0,9898 (98,98%)** |
+| `8×8` | 325,78 | 337,21 | 7,66× | 18.888 | 12.790.275 | 677,2× | **0,9985 (99,85%)** |
 
 

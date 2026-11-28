@@ -34,6 +34,7 @@ def main():
         cuda_targets = [
             ("cuda_global", "cuda_global.cu"),
             ("cuda_constant", "cuda_constant.cu"),
+            ("cuda_etapa3a_fbc", "cuda_etapa3a_fbc.cu"),
         ]
         for out_bin, src_file in cuda_targets:
             full_src = os.path.join(src_dir, src_file)
