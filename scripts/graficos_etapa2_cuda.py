@@ -77,9 +77,9 @@ def plot_asymmetric_kernel(df2: pd.DataFrame, df_comp: pd.DataFrame, png_dir: st
         val = row["Kernel_Medio_ms"]
         ax.text(
             bar.get_x() + bar.get_width() / 2,
-            val + df_plot["Kernel_Medio_ms"].max() * 0.004,
-            f"{val:.2f} ms\n({row['WarpPatch']})",
-            ha="center", va="bottom", fontsize=8.5, fontweight="bold"
+            val + df_plot["Kernel_Medio_ms"].max() * 0.001,
+            f"{val:.2f} ms\n({row['WarpPatch']})\nOcc: {row['TheoreticalOccupancy_%']:.1f}%",
+            ha="center", va="bottom", fontsize=8.3, fontweight="bold"
         )
 
     labels = [
@@ -95,7 +95,7 @@ def plot_asymmetric_kernel(df2: pd.DataFrame, df_comp: pd.DataFrame, png_dir: st
     y_min = float(df_plot["Kernel_Medio_ms"].min())
     y_max = float(df_plot["Kernel_Medio_ms"].max())
     span = max(y_max - y_min, 5.0)
-    ax.set_ylim(max(0.0, y_min - span * 0.55), y_max + span * 0.45)
+    ax.set_ylim(max(0.0, y_min - span * 0.55), y_max + span * 0.55)
     ax.grid(True, axis="y")
 
     from matplotlib.patches import Patch
