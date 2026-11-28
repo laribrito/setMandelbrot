@@ -15,3 +15,5 @@ mpi_estatico
 mpi_dinamico
 mpi_dinamico_participativo
 mpi_dinamico_meia_linha
+cuda_global
+cuda_constant
