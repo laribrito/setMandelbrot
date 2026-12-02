@@ -53,7 +53,16 @@ def save_fig(fig: plt.Figure, png_dir: str, pdf_dir: str, basename: str) -> None
     print(f"  ✅ Salvo: {os.path.relpath(png_path)} e {os.path.relpath(pdf_path)}")
 
 
-def plot_asymmetric_kernel(df2: pd.DataFrame, df_comp: pd.DataFrame, png_dir: str, pdf_dir: str) -> None:
+def _plot_asymmetric_metric(
+    df2: pd.DataFrame,
+    df_comp: pd.DataFrame,
+    png_dir: str,
+    pdf_dir: str,
+    metric_col: str,
+    ylabel: str,
+    title_metric: str,
+    basename: str,
+) -> None:
     gpu_name = df2["GPU"].iloc[0] if "GPU" in df2.columns else "GPU CUDA"
 
     # Ordena: Etapa 1 (8x8, 16x16, 32x32) + Etapa 2 (32x8, 8x32, 32x16)
@@ -71,13 +80,13 @@ def plot_asymmetric_kernel(df2: pd.DataFrame, df_comp: pd.DataFrame, png_dir: st
             colors.append("#1f77b4")
 
     fig, ax = plt.subplots(figsize=(9.2, 5.2), dpi=150)
-    bars = ax.bar(x, df_plot["Kernel_Medio_ms"], width=0.55, color=colors, edgecolor="#333333", linewidth=0.7)
+    bars = ax.bar(x, df_plot[metric_col], width=0.55, color=colors, edgecolor="#333333", linewidth=0.7)
 
     for bar, (_, row) in zip(bars, df_plot.iterrows()):
-        val = row["Kernel_Medio_ms"]
+        val = row[metric_col]
         ax.text(
             bar.get_x() + bar.get_width() / 2,
-            val + df_plot["Kernel_Medio_ms"].max() * 0.001,
+            val + df_plot[metric_col].max() * 0.001,
             f"{val:.2f} ms\n({row['WarpPatch']})\nOcc: {row['TheoreticalOccupancy_%']:.1f}%",
             ha="center", va="bottom", fontsize=8.3, fontweight="bold"
         )
@@ -89,11 +98,14 @@ def plot_asymmetric_kernel(df2: pd.DataFrame, df_comp: pd.DataFrame, png_dir: st
     ax.set_xticks(x)
     ax.set_xticklabels(labels, fontsize=9)
     ax.set_xlabel("Geometria do Bloco 2D (Threads/Bloco e Etapa)")
-    ax.set_ylabel("Tempo Médio do Kernel (ms)")
-    ax.set_title(f"Etapa 2 CUDA — Geometria Assimétrica vs. Referências Simétricas (__constant__)\n{gpu_name} (4096², MAX_ITER=1000)")
+    ax.set_ylabel(ylabel)
+    ax.set_title(
+        f"Etapa 2 CUDA — Geometria Assimétrica vs. Referências Simétricas ({title_metric}, __constant__)\n"
+        f"{gpu_name} (4096², MAX_ITER=1000)"
+    )
 
-    y_min = float(df_plot["Kernel_Medio_ms"].min())
-    y_max = float(df_plot["Kernel_Medio_ms"].max())
+    y_min = float(df_plot[metric_col].min())
+    y_max = float(df_plot[metric_col].max())
     span = max(y_max - y_min, 5.0)
     ax.set_ylim(max(0.0, y_min - span * 0.55), y_max + span * 0.55)
     ax.grid(True, axis="y")
@@ -102,12 +114,38 @@ def plot_asymmetric_kernel(df2: pd.DataFrame, df_comp: pd.DataFrame, png_dir: st
     legend_handles = [
         Patch(facecolor="#7f8c8d", edgecolor="#333333", label="Etapa 1 (Simétricos)"),
         Patch(facecolor="#1f77b4", edgecolor="#333333", label="Etapa 2 (Warp Horizontal 32x1)"),
-        Patch(facecolor="#e67e22", edgecolor="#333333", label="Etapa 2 (Warp Vertical 8x4)"),
+        Patch(facecolor="#e67e22", edgecolor="#333333", label="Etapa 2 (Warp Compacto 8x4)"),
     ]
     ax.legend(handles=legend_handles, loc="upper left", fontsize=8.8)
 
     fig.tight_layout()
-    save_fig(fig, png_dir, pdf_dir, "etapa2_geometria_assimetrica_kernel")
+    save_fig(fig, png_dir, pdf_dir, basename)
+
+
+def plot_asymmetric_kernel(df2: pd.DataFrame, df_comp: pd.DataFrame, png_dir: str, pdf_dir: str) -> None:
+    _plot_asymmetric_metric(
+        df2,
+        df_comp,
+        png_dir,
+        pdf_dir,
+        metric_col="Kernel_Medio_ms",
+        ylabel="Tempo Médio do Kernel (ms)",
+        title_metric="Kernel Puro",
+        basename="etapa2_geometria_assimetrica_kernel",
+    )
+
+
+def plot_asymmetric_total(df2: pd.DataFrame, df_comp: pd.DataFrame, png_dir: str, pdf_dir: str) -> None:
+    _plot_asymmetric_metric(
+        df2,
+        df_comp,
+        png_dir,
+        pdf_dir,
+        metric_col="TotalGPU_Medio_ms",
+        ylabel="Tempo Total Médio da GPU (ms)",
+        title_metric="Tempo Total GPU",
+        basename="etapa2_geometria_assimetrica_total",
+    )
 
 
 def plot_coalescing_256(df2: pd.DataFrame, df_comp: pd.DataFrame, png_dir: str, pdf_dir: str) -> None:
@@ -209,6 +247,7 @@ def main() -> None:
 
     print("\n📊 Gerando gráficos da Etapa 2 CUDA...")
     plot_asymmetric_kernel(df2, df_comp, png_dir, pdf_dir)
+    plot_asymmetric_total(df2, df_comp, png_dir, pdf_dir)
     plot_coalescing_256(df2, df_comp, png_dir, pdf_dir)
     plot_total_gpu(df2, png_dir, pdf_dir)
     print("✅ Gráficos da Etapa 2 gerados com sucesso!\n")
