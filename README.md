@@ -12,43 +12,66 @@ Projeto de avaliação de desempenho, escalabilidade e políticas de escalonamen
 
 ```text
 setMandel/
-├── src/                          # Códigos-fonte em C++17
-│   ├── sequencial.cpp            # Versão sequencial com otimização geométrica (simetria)
-│   ├── ponto_a_ponto.cpp         # Versão sequencial pura (baseline de referência)
-│   ├── ponto_a_ponto_v2.cpp      # Versão sequencial otimizada Tipo A (escalar puro e ILP)
-│   ├── paralelo.cpp              # Paralelismo 1D com OpenMP (#pragma omp parallel for)
-│   ├── paralelo_collapse.cpp     # Paralelismo 2D com OpenMP (collapse(2))
-│   ├── mpi_estatico.cpp          # MPI: Decomposição Estática (Blocos e Cíclico via MPI_Gatherv)
-│   ├── mpi_dinamico.cpp          # MPI: Dinâmico Coordenador Dedicado (Coordinator-Worker tradicional)
-│   ├── mpi_dinamico_participativo.cpp # MPI: Dinâmico Coordenador Participativo (Rank 0 calcula com MPI_Iprobe)
-│   ├── mpi_dinamico_meia_linha.cpp    # MPI: Experimento de Granularidade Sub-Linha (Meia Linha)
-│   └── comparador.cpp            # Utilitário de validação e equivalência de matrizes PPM
+├── src/                                  # Códigos-fonte em C++17 (OpenMP, MPI) e CUDA
+│   ├── sequencial.cpp                    # Versão sequencial com otimização geométrica (simetria)
+│   ├── ponto_a_ponto.cpp                 # Versão sequencial pura (baseline de referência)
+│   ├── ponto_a_ponto_linha.cpp           # Versão sequencial orientada a linhas
+│   ├── ponto_a_ponto_v2.cpp              # Versão sequencial otimizada Tipo A (escalar puro e ILP)
+│   ├── paralelo.cpp                      # Paralelismo 1D com OpenMP (#pragma omp parallel for)
+│   ├── paralelo_collapse.cpp             # Paralelismo 2D com OpenMP (collapse(2))
+│   ├── mpi_estatico.cpp                  # MPI: Decomposição Estática (Blocos e Cíclico via MPI_Gatherv)
+│   ├── mpi_dinamico.cpp                  # MPI: Dinâmico Coordenador Dedicado (Coordinator-Worker)
+│   ├── mpi_dinamico_participativo.cpp    # MPI: Dinâmico Coordenador Participativo (MPI_Iprobe)
+│   ├── mpi_dinamico_meia_linha.cpp       # MPI: Experimento de Granularidade Sub-Linha (Meia Linha)
+│   ├── cuda_common.cuh                   # Cabeçalho comum CUDA (helpers, eventos e macros)
+│   ├── cuda_global.cu                    # CUDA Etapa 1: kernel com parâmetros em memória global
+│   ├── cuda_constant.cu                  # CUDA Etapas 1 e 2: kernel com __constant__ e blocos 2D
+│   ├── cuda_etapa3a_fbc.cu               # CUDA Etapa 3A: coleta de divergência crítica (FBC por bloco)
+│   └── comparador.cpp                    # Utilitário de validação e equivalência de matrizes PPM
 │
-├── scripts/                      # Suíte de automação, métricas e gráficos em Python
-│   ├── compile.py                # Script de compilação multiplataforma (OpenMP e MPI)
-│   ├── run_tests.py              # Automação de baterias OpenMP e histórico incremental
-│   ├── run_mpi.py                # Automação de baterias MPI (Processos 1, 2, 4, 8 e Chunks)
-│   ├── metricas.py               # Processamento estatístico, cálculo de Speedup e Eficiência
-│   └── graficos.py               # Renderização de gráficos individuais (PNG/PDF) e compilado
+├── scripts/                              # Suíte de automação, métricas e gráficos em Python
+│   ├── compile.py                        # Compilação multiplataforma (C++, OpenMP, MPI e CUDA)
+│   ├── run_tests.py                      # Automação de baterias OpenMP (Etapa 1)
+│   ├── run_mpi.py                        # Automação de baterias MPI (Etapa 2)
+│   ├── run_baseline_etapa3.py            # Benchmark baseline pré-CUDA (Etapa 3)
+│   ├── run_etapa1_cuda.py                # Automação CUDA Etapa 1 (Global vs. Constant)
+│   ├── run_etapa2_cuda.py                # Automação CUDA Etapa 2 (geometrias assimétricas 2D)
+│   ├── run_etapa3a_cuda.py               # Automação CUDA Etapa 3A (divergência e FBC)
+│   ├── comparar_8x8_vs_8x32.py           # Comparativo aprofundado 8x8 vs. 8x32 em múltiplos cenários
+│   ├── test_corretude_mpi.py             # Validação de corretude dos binários MPI
+│   ├── test_corretude_cuda.py            # Validação de corretude dos kernels CUDA vs. CPU
+│   ├── metricas.py                       # Métricas estatísticas, Speedup e Eficiência (OpenMP)
+│   ├── tratar_dados_mpi.py               # Tratamento e consolidação de dados MPI
+│   ├── comparar_agregacoes.py            # Comparativo de agregações e métricas MPI
+│   ├── gerar_csv_balanceamento.py        # Geração de CSVs de balanceamento de carga MPI
+│   ├── gerar_tabelas_csv.py              # Exportação de tabelas consolidadas em CSV
+│   ├── graficos.py                       # Gráficos da Etapa 1 (OpenMP)
+│   ├── gerar_graficos_escalabilidade.py  # Gráficos de escalabilidade
+│   ├── gerar_graficos_mpi.py             # Gráficos da Etapa 2 (MPI)
+│   ├── gerar_graficos_comparativo_mpi_openmp.py # Comparativo OpenMP vs. MPI
+│   ├── graficos_etapa1_cuda.py           # Gráficos CUDA Etapa 1
+│   ├── graficos_etapa2_cuda.py           # Gráficos CUDA Etapa 2
+│   └── graficos_etapa3a_cuda.py          # Gráficos CUDA Etapa 3A
 │
-├── data/                         # Bases de dados e análises em CSV
-│   ├── dateTimeExecution.csv     # Registro histórico completo de todas as execuções
-│   ├── dados_com_metricas.csv    # Dataset consolidado com Speedup ($S_p$) e Eficiência ($E_p$)
-│   ├── analise_schedules.csv     # Comparativo de escalonamentos (Static, Dynamic, Guided, Auto)
-│   ├── analise_collapse_vs_1d.csv# Comparativo direto entre loop 1D e collapse(2)
-│   ├── analise_escalabilidade.csv# Escalabilidade forte por número de threads (1, 2, 4)
-│   └── analise_melhores_configs.csv # Ranking das configurações ótimas por resolução e cenário
+├── data/                                 # Bases de dados e análises em CSV
+│   ├── dateTimeExecution.csv             # Registro histórico de execuções
+│   ├── dados_tratados_mpi.csv            # Dados consolidados da Etapa 2 (MPI)
+│   ├── dados_tratados_ranks_mpi.csv      # Dados por rank MPI
+│   ├── analise_*.csv / tabela_geral_mpi.csv / tempos_processos_mpi.csv # Análises MPI e comparativas
+│   ├── etapa1/                           # Datasets e análises da Etapa 1 (OpenMP)
+│   ├── etapa2/                           # Registro de execuções da Etapa 2 (MPI)
+│   └── etapa3/                           # Datasets brutos, resumos e FBC da Etapa 3 (CUDA)
 │
-├── relatorios/                   # Relatórios acadêmicos e gráficos gerados
-│   ├── relatorio1.pdf            # Relatório técnico oficial da Etapa 1
-│   ├── relatorio_graficos_mandelbrot.pdf # Compilado multi-páginas de gráficos
-│   ├── pdf/                      # 18 gráficos vetoriais individuais (.pdf)
-│   ├── png/                      # 18 gráficos em alta definição a 300 DPI (.png)
-│   └── legados/                  # Gráficos anteriores e formatos auxiliares
+├── relatorios/                           # Relatórios técnicos e gráficos gerados
+│   ├── casos_de_teste_mpi.md             # Documentação dos casos de teste MPI
+│   ├── etapa1/                           # Etapa 1 (OpenMP): relatorio1.pdf, compilado, pdf/ e png/
+│   ├── etapa2/                           # Etapa 2 (MPI): setMandelbrot_2.pdf, pdf/ e png/
+│   └── etapa3/                           # Etapa 3 (CUDA): setMandelbrot_3.pdf, pdf/ e png/
 │
-├── requirements.txt              # Dependências Python (pandas, numpy, matplotlib)
-├── in.txt                        # Arquivo de configuração de entrada padrão
-└── .gitignore                    # Regras de exclusão de binários e ambientes virtuais
+├── requirements.txt                      # Dependências Python (pandas, numpy, matplotlib)
+├── in.txt                                # Arquivo de configuração de entrada padrão
+├── compile_flags.txt                     # Flags de compilação para análise estática/LSP
+└── .gitignore                            # Regras de exclusão de binários, imagens PPM e ambientes
 ```
 
 ---
