@@ -160,3 +160,28 @@ python3 scripts/run_mpi.py
 python3 scripts/run_mpi.py --mode all --procs 1,2,4 --reps 3
 ```
 
+---
+
+## 🤖 Declaração de Transparência e Uso de Inteligência Artificial
+
+Eu, **Larissa de Brito Santos**, regularmente matriculada no curso de Ciência da Computação, declaro para os devidos fins que, na elaboração do trabalho/projeto intitulado **"Benchmark de Geração do Conjunto de Mandelbrot (OpenMP, MPI e CUDA)"**, submetido como requisito para a disciplina/atividade **DEC107 — Processamento Paralelo**, adotei as seguintes práticas em relação ao uso de ferramentas de Inteligência Artificial (IA) generativa:
+
+( ) Não utilizei ferramentas de Inteligência Artificial na concepção, desenvolvimento, programação ou redação deste trabalho.
+
+(X) Utilizei ferramentas de Inteligência Artificial como recursos de apoio.
+
+**Detalhamento do Uso:** **Antigravity** foi a ferramenta utilizada. O uso se deu nas seguintes etapas do projeto:
+
+- Aceleração do desenvolvimento dos códigos-fonte e auxílio no entendimento das abstrações desenvolvidas
+- Auxílio na depuração (*debugging*) de blocos específicos de código
+- Geração e ajuste de scripts base para automação de testes de desempenho, métricas e geração de gráficos
+- Auxílio na organização e documentação do repositório (estruturação de diretórios, `README.md`, padronização de arquivos e de mensagens de *commit*)
+
+**Termo de Responsabilidade:** Declaro estar ciente de que ferramentas de IA não são isentas de erros, vieses ou alucinações. Sendo assim, atesto que toda a responsabilidade pela autoria, integridade, originalidade e exatidão do conteúdo submetido é exclusivamente minha. Confirmo que todo o código-fonte, dados de testes e textos gerados ou modificados com o auxílio de IA foram rigorosamente revisados, testados e validados por mim, garantindo que os resultados refletem meu próprio entendimento e esforço intelectual, sem incorrer em plágio intelectual ou acadêmico.
+
+Ilhéus - BA, 01 de Dezembro de 2026.
+
+**Larissa de Brito Santos**  
+Matrícula: 202210349
+
+
